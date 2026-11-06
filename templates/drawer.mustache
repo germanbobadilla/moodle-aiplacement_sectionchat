@@ -1,0 +1,72 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template aiplacement_sectionchat/drawer
+
+    The tutor's chat drawer.
+
+    Context variables required for this template:
+    * courseid - Course id
+    * userid - User id
+    * sections - JSON list of sections, each with id and name
+    * modes - Mode buttons, each with mode, label and prompt
+
+    Example context (json):
+    {
+        "courseid": 2,
+        "userid": 3,
+        "sections": "[{\"id\": 12, \"name\": \"Week 3\"}]",
+        "modes": [{"mode": "teach", "label": "Teach me", "prompt": "Teach me this section step by step."}]
+    }
+}}
+<div class="drawer drawer-right sectionchat-drawer" id="sectionchat-drawer" role="region" tabindex="-1"
+    aria-labelledby="sectionchat-title" data-courseid="{{courseid}}" data-userid="{{userid}}" data-sections="{{sections}}">
+    <div class="sectionchat-header">
+        <h2 class="h6 mb-0" id="sectionchat-title"></h2>
+        <button type="button" class="btn btn-icon" data-action="clear" aria-label="{{#str}} clear, aiplacement_sectionchat {{/str}}"
+            title="{{#str}} clear, aiplacement_sectionchat {{/str}}">{{#pix}} i/reload, core {{/pix}}</button>
+        <button type="button" class="btn btn-icon" data-action="close" aria-label="{{#str}} close, aiplacement_sectionchat {{/str}}"
+            title="{{#str}} close, aiplacement_sectionchat {{/str}}">{{#pix}} e/cancel, core {{/pix}}</button>
+    </div>
+    <div class="sectionchat-picker" data-region="picker" hidden>
+        <label class="form-label mb-1" for="sectionchat-section">{{#str}} chooseasection, aiplacement_sectionchat {{/str}}</label>
+        <select class="form-select" id="sectionchat-section" data-region="sectionselect"></select>
+    </div>
+    <div class="sectionchat-body" data-region="body" aria-live="polite"></div>
+    <div class="sectionchat-typing" data-region="typing" hidden>
+        <span class="sectionchat-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span role="status">{{#str}} thinking, aiplacement_sectionchat {{/str}}</span>
+    </div>
+    <div class="sectionchat-footer" data-region="footer">
+        <div class="sectionchat-modes" data-region="modes">
+            {{#modes}}
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-action="mode" data-mode="{{mode}}" data-prompt="{{prompt}}">{{label}}</button>
+            {{/modes}}
+        </div>
+        <form data-region="form" class="sectionchat-form">
+            <textarea class="form-control" data-region="input" rows="2" maxlength="4000"
+                aria-label="{{#str}} chatlabel, aiplacement_sectionchat {{/str}}"
+                placeholder="{{#str}} typehere, aiplacement_sectionchat {{/str}}"></textarea>
+            <button type="submit" class="btn btn-primary">{{#str}} send, aiplacement_sectionchat {{/str}}</button>
+        </form>
+    </div>
+</div>
+{{#js}}
+require(['aiplacement_sectionchat/sectionbuttons'], function(SectionButtons) {
+    SectionButtons.init();
+});
+{{/js}}

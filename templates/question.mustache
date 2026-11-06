@@ -1,0 +1,60 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template aiplacement_sectionchat/question
+
+    A practice question card.
+
+    Context variables required for this template:
+    * pendingid - Practice question id
+    * text - Question text
+    * ismultiple - Whether several options can be chosen
+    * issingle - Whether one option can be chosen
+    * istext - Whether the answer is typed
+    * options - Each with value, label and text
+    * answered - Whether it can still be answered
+
+    Example context (json):
+    {
+        "pendingid": 5,
+        "text": "Which one is a noun?",
+        "issingle": true,
+        "ismultiple": false,
+        "istext": false,
+        "options": [{"value": "A", "label": "A", "text": "table"}],
+        "answered": false
+    }
+}}
+<form class="sectionchat-question" data-region="question" data-pendingid="{{pendingid}}">
+    <fieldset {{#answered}}disabled{{/answered}}>
+        <legend class="sectionchat-question-text">{{text}}</legend>
+        {{#options}}
+        <div class="form-check">
+            <input class="form-check-input" id="sectionchat-q{{pendingid}}-{{value}}" name="q{{pendingid}}" value="{{value}}"
+                type="{{#ismultiple}}checkbox{{/ismultiple}}{{#issingle}}radio{{/issingle}}">
+            <label class="form-check-label" for="sectionchat-q{{pendingid}}-{{value}}">{{label}}. {{text}}</label>
+        </div>
+        {{/options}}
+        {{#istext}}
+        <label class="form-label" for="sectionchat-q{{pendingid}}">{{#str}} answer, aiplacement_sectionchat {{/str}}</label>
+        <input class="form-control" id="sectionchat-q{{pendingid}}" name="q{{pendingid}}" type="text" autocomplete="off">
+        {{/istext}}
+        {{^answered}}
+        <button type="submit" class="btn btn-primary btn-sm mt-2">{{#str}} sendanswer, aiplacement_sectionchat {{/str}}</button>
+        {{/answered}}
+    </fieldset>
+</form>

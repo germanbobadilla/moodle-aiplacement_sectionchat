@@ -32,11 +32,11 @@ require_once(__DIR__ . '/../fixtures/tutor_fixture.php');
  * Tests for the privacy provider.
  *
  * @package    aiplacement_sectionchat
- * @covers     \aiplacement_sectionchat\privacy\provider
- * @covers     \aiplacement_sectionchat\local\data_manager
  * @copyright  2026 German Bobadilla, MA
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+#[\PHPUnit\Framework\Attributes\CoversClass(\aiplacement_sectionchat\privacy\provider::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\aiplacement_sectionchat\local\data_manager::class)]
 final class provider_test extends \core_privacy\tests\provider_testcase {
     use \aiplacement_sectionchat\tutor_fixture;
 

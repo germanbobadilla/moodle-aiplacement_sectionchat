@@ -27,14 +27,14 @@ require_once(__DIR__ . '/../fixtures/tutor_fixture.php');
  * Tests that the web services enforce every access rule.
  *
  * @package    aiplacement_sectionchat
- * @covers     \aiplacement_sectionchat\external\send_message
- * @covers     \aiplacement_sectionchat\external\get_history
- * @covers     \aiplacement_sectionchat\external\clear_history
- * @covers     \aiplacement_sectionchat\external\answer_question
- * @covers     \aiplacement_sectionchat\local\section_session
  * @copyright  2026 German Bobadilla, MA
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+#[\PHPUnit\Framework\Attributes\CoversClass(\aiplacement_sectionchat\external\send_message::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\aiplacement_sectionchat\external\get_history::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\aiplacement_sectionchat\external\clear_history::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\aiplacement_sectionchat\external\answer_question::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\aiplacement_sectionchat\local\section_session::class)]
 final class access_test extends \advanced_testcase {
     use \aiplacement_sectionchat\tutor_fixture;
 
@@ -81,6 +81,22 @@ final class access_test extends \advanced_testcase {
         $this->send();
     }
 
+    public function test_unapproved_course_is_rejected(): void {
+        $this->make_course();
+        course_settings::set_approved($this->course->id, false);
+        $this->expectExceptionMessage(get_string('error_notenabled', 'aiplacement_sectionchat'));
+        $this->send();
+    }
+
+    public function test_saving_settings_keeps_the_approval(): void {
+        $this->make_course();
+        course_settings::save($this->course->id, true, ['teach'], [], [], 'Be brief.');
+        $this->assertTrue(course_settings::load($this->course->id)->approved);
+        course_settings::set_approved($this->course->id, false);
+        course_settings::save($this->course->id, true, ['teach'], [], []);
+        $this->assertFalse(course_settings::load($this->course->id)->approved);
+    }
+
     public function test_placement_off_on_the_site_is_rejected(): void {
         $this->make_course();
         \core\plugininfo\aiplacement::enable_plugin('sectionchat', 0);
@@ -107,7 +123,8 @@ final class access_test extends \advanced_testcase {
 
     public function test_hidden_section_is_rejected(): void {
         $this->make_course();
-        set_section_visible($this->course->id, 1, 0);
+        $section = get_fast_modinfo($this->course)->get_section_info(1);
+        (new \core_courseformat\local\sectionactions($this->course))->set_visibility($section, false);
         $this->expectExceptionMessage(get_string('error_nosection', 'aiplacement_sectionchat'));
         $this->send();
     }

@@ -51,7 +51,7 @@ class content_collector {
      * @return string
      */
     public function bundle(): string {
-        $maxchars = (int) get_config('aiplacement_sectionchat', 'maxchars') ?: 150000;
+        $maxchars = (int) get_config('aiplacement_sectionchat', 'maxchars') ?: 40000;
         $cmids = array_keys($this->session->visible_cms());
         sort($cmids);
         // Two users share an entry only when they see exactly the same activities.

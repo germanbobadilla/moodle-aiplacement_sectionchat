@@ -63,11 +63,19 @@ export const init = async() => {
         const located = sections.map((section) => ({section, header: findHeader(section.id)})).filter((item) => item.header);
         await Promise.all(located.map(({section, header}) => addButton(section, header)));
         if (!located.length) {
-            // No section headers: a custom format or theme. One button, and the drawer asks which section.
-            const holder = document.createElement('div');
-            holder.className = 'sectionchat-floating';
-            document.body.append(holder);
-            await addButton({id: 0, name: await getString('pluginname', 'aiplacement_sectionchat')}, holder);
+            // No section headers: an activity page, or a custom format or theme.
+            const only = sections.length === 1 ? sections[0] : null;
+            const title = only ? document.querySelector('#page-header .page-context-header') : null;
+            if (title) {
+                // An activity page: the button sits next to the activity's title, like on a section.
+                await addButton(only, title);
+            } else {
+                // Otherwise one floating button: with one section it opens that section, else the drawer asks.
+                const holder = document.createElement('div');
+                holder.className = 'sectionchat-floating';
+                document.body.append(holder);
+                await addButton(only ?? {id: 0, name: await getString('pluginname', 'aiplacement_sectionchat')}, holder);
+            }
         }
     } catch (error) {
         Notification.exception(error);

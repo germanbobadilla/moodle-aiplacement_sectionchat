@@ -17,7 +17,7 @@
 namespace aiplacement_sectionchat;
 
 /**
- * The section AI tutor placement.
+ * The Section Chat AI placement.
  *
  * @package    aiplacement_sectionchat
  * @copyright  2026 German Bobadilla, MA

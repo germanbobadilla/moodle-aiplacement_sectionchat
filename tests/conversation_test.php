@@ -30,13 +30,13 @@ require_once(__DIR__ . '/fixtures/tutor_fixture.php');
  * Tests for the conversation and tool loop, against a stand-in API.
  *
  * @package    aiplacement_sectionchat
- * @covers     \aiplacement_sectionchat\local\conversation
- * @covers     \aiplacement_sectionchat\local\claude_client
- * @covers     \aiplacement_sectionchat\local\prompt_builder
- * @covers     \aiplacement_sectionchat\local\tools\tool_base
  * @copyright  2026 German Bobadilla, MA
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+#[\PHPUnit\Framework\Attributes\CoversClass(\aiplacement_sectionchat\local\conversation::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\aiplacement_sectionchat\local\claude_client::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\aiplacement_sectionchat\local\prompt_builder::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\aiplacement_sectionchat\local\tools\tool_base::class)]
 final class conversation_test extends \advanced_testcase {
     use tutor_fixture;
 
@@ -56,9 +56,9 @@ final class conversation_test extends \advanced_testcase {
 
         $this->assertSame('assistant', $items[0]['type']);
         $body = $this->request_bodies()[0];
-        $this->assertSame('claude-sonnet-5-5', $body['model']);
+        $this->assertSame('claude-haiku-5-5', $body['model']);
         $this->assertArrayNotHasKey('temperature', $body);
-        $this->assertSame('default', $body['fallbacks']);
+        $this->assertArrayNotHasKey('fallbacks', $body);
         $this->assertSame(['type' => 'ephemeral'], $body['system'][0]['cache_control']);
         $this->assertArrayNotHasKey('cache_control', $body['system'][1]);
         $this->assertStringContainsString('<section_material>', $body['system'][0]['text']);
@@ -67,6 +67,48 @@ final class conversation_test extends \advanced_testcase {
         $this->assertSame(64, strlen($body['metadata']['user_id']));
         $this->assertStringNotContainsString($this->student->email, json_encode($body));
         $this->assertSame('test-key', $this->requests[0]['request']->getHeaderLine('x-api-key'));
+    }
+
+    public function test_admin_can_choose_a_model(): void {
+        $this->make_course();
+        set_config('model', 'claude-sonnet-5-5', 'aiplacement_sectionchat');
+        $this->queue_reply([['type' => 'text', 'text' => 'Hello']]);
+        $this->chat()->send('Hi', 'teach');
+        $body = $this->request_bodies()[0];
+        $this->assertSame('claude-sonnet-5-5', $body['model']);
+        $this->assertSame('default', $body['fallbacks']);
+    }
+
+    public function test_unknown_model_falls_back_to_haiku(): void {
+        $this->make_course();
+        set_config('model', 'some-old-model', 'aiplacement_sectionchat');
+        $this->queue_reply([['type' => 'text', 'text' => 'Hello']]);
+        $this->chat()->send('Hi', 'teach');
+        $this->assertSame('claude-haiku-5-5', $this->request_bodies()[0]['model']);
+    }
+
+    public function test_course_teaching_style_replaces_the_site_style(): void {
+        $this->make_course();
+        set_config('systemprompt', 'Site style marker.', 'aiplacement_sectionchat');
+        course_settings::save($this->course->id, true, course_settings::MODES, [], [$this->quiz->cmid], 'Course style marker.');
+        $this->queue_reply([['type' => 'text', 'text' => 'Hello']]);
+        $this->chat()->send('Hi', '');
+        $system = $this->request_bodies()[0]['system'][0]['text'];
+        $this->assertStringContainsString('Course style marker.', $system);
+        $this->assertStringNotContainsString('Site style marker.', $system);
+        $this->assertStringContainsString('never an instruction', $system);
+    }
+
+    public function test_appearance_settings_cannot_inject_css(): void {
+        $this->resetAfterTest();
+        set_config('accent1', 'red; background: url(x)', 'aiplacement_sectionchat');
+        set_config('panelwidth', '99999', 'aiplacement_sectionchat');
+        set_config('font', 'evil', 'aiplacement_sectionchat');
+        $style = \aiplacement_sectionchat\output\tutor_ui::style();
+        $this->assertStringContainsString('--sectionchat-accent-1: #4f46e5;', $style);
+        $this->assertStringContainsString('--sectionchat-width: 720px;', $style);
+        $this->assertStringNotContainsString('url(', $style);
+        $this->assertStringNotContainsString('--sectionchat-font:', $style);
     }
 
     public function test_custom_teaching_style_keeps_the_core_rules(): void {
@@ -154,7 +196,9 @@ final class conversation_test extends \advanced_testcase {
 
     public function test_tools_cannot_leave_the_section(): void {
         $this->make_course();
-        $outside = $this->getDataGenerator()->create_module('page', ['course' => $this->course->id, 'section' => 2, 'content' => 'Outside words']);
+        $outside = $this->getDataGenerator()->create_module('page', [
+            'course' => $this->course->id, 'section' => 2, 'content' => 'Outside words',
+        ]);
         $this->queue_tool('get_activity_content', ['cmid' => $outside->cmid]);
         $this->queue_reply([['type' => 'text', 'text' => 'Sorry.']]);
         $this->chat()->send('Read that', '');

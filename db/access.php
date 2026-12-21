@@ -44,6 +44,14 @@ $capabilities = [
             'editingteacher' => CAP_ALLOW,
         ],
     ],
+    'aiplacement/sectionchat:approve' => [
+        'riskbitmask' => RISK_CONFIG,
+        'captype' => 'write',
+        'contextlevel' => CONTEXT_SYSTEM,
+        'archetypes' => [
+            'manager' => CAP_ALLOW,
+        ],
+    ],
     'aiplacement/sectionchat:viewlogs' => [
         'riskbitmask' => RISK_PERSONAL,
         'captype' => 'read',

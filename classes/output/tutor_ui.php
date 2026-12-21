@@ -28,6 +28,26 @@ use core\hook\output\before_footer_html_generation;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class tutor_ui {
+    /** @var int Default panel width in pixels. */
+    const DEFAULT_WIDTH = 380;
+
+    /** @var string Default first accent colour. */
+    const DEFAULT_ACCENT1 = '#4f46e5';
+
+    /** @var string Default second accent colour. */
+    const DEFAULT_ACCENT2 = '#7c3aed';
+
+    /** @var string[] Font choices and their CSS font stacks. Empty means the theme's font. */
+    const FONTS = [
+        'theme' => '',
+        'system' => 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif',
+        'serif' => 'Georgia, Times New Roman, serif',
+        'mono' => 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+    ];
+
+    /** @var string[] Text size choices. */
+    const FONT_SIZES = ['small' => '0.875rem', 'normal' => '0.9375rem', 'large' => '1.0625rem', 'xlarge' => '1.1875rem'];
+
     /**
      * Add the drawer, if this page and user should have it.
      *
@@ -39,7 +59,7 @@ class tutor_ui {
             return;
         }
         $courseid = (int) $PAGE->course->id;
-        if (!section_session::available_in_course($courseid, $PAGE->context)) {
+        if (!section_session::available_in_course($courseid, \context_course::instance($courseid))) {
             return;
         }
         $settings = course_settings::load($courseid);
@@ -60,11 +80,41 @@ class tutor_ui {
             'userid' => $USER->id,
             'sections' => json_encode($sections),
             'modes' => $modes,
+            'style' => self::style(),
+            'solid' => get_config('aiplacement_sectionchat', 'panelstyle') === 'solid',
         ]));
     }
 
     /**
-     * Whether this is a course page the tutor belongs on.
+     * The admin's appearance settings as CSS variables. Every value is checked, so a setting
+     * can't inject other CSS.
+     *
+     * @return string
+     */
+    public static function style(): string {
+        $config = get_config('aiplacement_sectionchat');
+        $colour = fn($value, $default) => preg_match('/^#[0-9a-fA-F]{6}$/', (string) $value) ? $value : $default;
+        $width = (int) ($config->panelwidth ?? self::DEFAULT_WIDTH);
+        $width = $width ? min(720, max(300, $width)) : self::DEFAULT_WIDTH;
+        $vars = [
+            '--sectionchat-accent-1' => $colour($config->accent1 ?? '', self::DEFAULT_ACCENT1),
+            '--sectionchat-accent-2' => $colour($config->accent2 ?? '', self::DEFAULT_ACCENT2),
+            '--sectionchat-width' => $width . 'px',
+            '--sectionchat-font-size' => self::FONT_SIZES[$config->fontsize ?? ''] ?? self::FONT_SIZES['normal'],
+        ];
+        if ($font = self::FONTS[$config->font ?? ''] ?? '') {
+            $vars['--sectionchat-font'] = $font;
+        }
+        $style = '';
+        foreach ($vars as $name => $value) {
+            $style .= "$name: $value; ";
+        }
+        return trim($style);
+    }
+
+    /**
+     * Whether this is a page the tutor belongs on: the course page, or an activity in the course.
+     * Quiz pages are left out, because the tutor must not help during a quiz.
      *
      * @return bool
      */
@@ -73,17 +123,19 @@ class tutor_ui {
         if (during_initial_install() || !get_config('aiplacement_sectionchat', 'version')) {
             return false;
         }
-        if ($PAGE->context->contextlevel != CONTEXT_COURSE || $PAGE->course->id == SITEID) {
+        if ($PAGE->course->id == SITEID || !$PAGE->get_ai_visibility_hint() || $PAGE->user_is_editing()) {
+            // Editing mode redraws sections, and teachers editing a course don't need a tutor.
             return false;
         }
-        // Editing mode redraws sections, and teachers editing a course don't need a tutor.
-        return str_starts_with($PAGE->pagetype, 'course-view-')
-            && $PAGE->get_ai_visibility_hint()
-            && !$PAGE->user_is_editing();
+        if ($PAGE->context->contextlevel == CONTEXT_COURSE) {
+            return str_starts_with($PAGE->pagetype, 'course-view-');
+        }
+        return $PAGE->context->contextlevel == CONTEXT_MODULE && $PAGE->cm
+            && str_starts_with($PAGE->pagetype, 'mod-') && $PAGE->cm->modname !== 'quiz';
     }
 
     /**
-     * The sections that get a button.
+     * The sections that get a button. On an activity page, only the activity's section.
      *
      * @param course_settings $settings The course's settings.
      * @return array Each with id and name.
@@ -93,6 +145,9 @@ class tutor_ui {
         $format = course_get_format($PAGE->course);
         $sections = [];
         foreach (get_fast_modinfo($PAGE->course)->get_section_info_all() as $section) {
+            if ($PAGE->cm && (int) $PAGE->cm->section !== (int) $section->id) {
+                continue;
+            }
             if ($section->uservisible && $settings->has_section((int) $section->id)) {
                 $sections[] = ['id' => (int) $section->id, 'name' => html_to_text($format->get_section_name($section), 0, false)];
             }

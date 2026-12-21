@@ -1,18 +1,66 @@
 /* Limited-width course pages anchor the drawer as a card with height: auto, which would collapse
    the chat. Core's max-height still applies, so this fills whatever room the page allows. */
+/* AI look: a frosted-glass panel with a soft violet and blue glow. */
+.sectionchat-drawer {
+    --sectionchat-accent-1: #4f46e5;
+    --sectionchat-accent-2: #7c3aed;
+    --sectionchat-glow-1: color-mix(in srgb, var(--sectionchat-accent-1) 18%, transparent);
+    --sectionchat-glow-2: color-mix(in srgb, var(--sectionchat-accent-2) 16%, transparent);
+    --sectionchat-glass: rgba(var(--bs-body-bg-rgb), 0.72);
+    --sectionchat-glass-strong: rgba(var(--bs-body-bg-rgb), 0.86);
+    --sectionchat-glass-border: rgba(var(--bs-body-color-rgb), 0.1);
+}
+
 #sectionchat-drawer.drawer.drawer-right {
     z-index: 1029;
     display: flex;
     flex-direction: column;
     height: 100vh;
+    width: var(--sectionchat-width, 380px);
+    max-width: 100%;
+    font-family: var(--sectionchat-font, inherit);
+    background-color: var(--sectionchat-glass);
+    background-image:
+        radial-gradient(120% 60% at 100% 0%, var(--sectionchat-glow-2), transparent 60%),
+        radial-gradient(100% 50% at 0% 100%, var(--sectionchat-glow-1), transparent 60%);
+    backdrop-filter: blur(18px) saturate(160%);
+    border-left: 1px solid var(--sectionchat-glass-border);
+    box-shadow: -8px 0 32px color-mix(in srgb, var(--sectionchat-accent-2) 12%, transparent);
+}
+
+/* The solid style, and browsers without blur: an opaque panel, so text never sits on the page behind. */
+#sectionchat-drawer.drawer.drawer-right.sectionchat-solid {
+    background-color: var(--bs-body-bg);
+    backdrop-filter: none;
+}
+
+.sectionchat-solid {
+    --sectionchat-glass-strong: var(--bs-tertiary-bg);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+    #sectionchat-drawer.drawer.drawer-right {
+        background-color: var(--bs-body-bg);
+    }
 }
 
 .sectionchat-header {
     display: flex;
     align-items: center;
     gap: 0.25rem;
-    padding: 0.5rem 0.5rem 0.5rem 1rem;
-    border-bottom: 1px solid var(--bs-border-color);
+    padding: 0.625rem 0.5rem 0.625rem 1rem;
+    border-bottom: 1px solid var(--sectionchat-glass-border);
+    background-image: linear-gradient(90deg, color-mix(in srgb, var(--sectionchat-accent-1) 8%, transparent), color-mix(in srgb, var(--sectionchat-accent-2) 4%, transparent) 60%, transparent);
+}
+
+.sectionchat-header .sectionchat-spark {
+    display: inline-flex;
+    flex: 0 0 auto;
+    color: var(--sectionchat-accent-2);
+}
+
+.sectionchat-header .sectionchat-spark .icon {
+    margin: 0;
 }
 
 .sectionchat-header h2 {
@@ -22,7 +70,7 @@
 
 .sectionchat-picker {
     padding: 0.75rem 1rem;
-    border-bottom: 1px solid var(--bs-border-color);
+    border-bottom: 1px solid var(--sectionchat-glass-border);
 }
 
 .sectionchat-body {
@@ -33,14 +81,15 @@
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
-    font-size: 0.9375rem;
+    font-size: var(--sectionchat-font-size, 0.9375rem);
 }
 
 .sectionchat-message {
     max-width: 92%;
-    padding: 0.5rem 0.75rem;
-    border-radius: 0.75rem;
+    padding: 0.625rem 0.875rem;
+    border-radius: 1rem;
     overflow-wrap: anywhere;
+    line-height: 1.5;
 }
 
 .sectionchat-message > :last-child {
@@ -49,13 +98,22 @@
 
 .sectionchat-user {
     align-self: flex-end;
-    background-color: var(--bs-primary);
-    color: var(--bs-white);
+    border-bottom-right-radius: 0.25rem;
+    background-image: linear-gradient(135deg, var(--sectionchat-accent-1), var(--sectionchat-accent-2));
+    color: #fff;
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--sectionchat-accent-1) 25%, transparent);
+}
+
+.sectionchat-user a {
+    color: inherit;
 }
 
 .sectionchat-assistant {
     align-self: flex-start;
-    background-color: var(--bs-tertiary-bg);
+    border-bottom-left-radius: 0.25rem;
+    background-color: var(--sectionchat-glass-strong);
+    border: 1px solid var(--sectionchat-glass-border);
+    box-shadow: 0 2px 10px rgba(var(--bs-body-color-rgb), 0.06);
 }
 
 .sectionchat-error {
@@ -83,9 +141,11 @@
 }
 
 .sectionchat-question {
-    padding: 0.75rem;
-    border: 1px solid var(--bs-border-color);
-    border-radius: 0.75rem;
+    padding: 0.875rem;
+    border: 1px solid color-mix(in srgb, var(--sectionchat-accent-2) 30%, transparent);
+    border-radius: 1rem;
+    background-color: var(--sectionchat-glass-strong);
+    box-shadow: 0 2px 12px color-mix(in srgb, var(--sectionchat-accent-2) 10%, transparent);
 }
 
 .sectionchat-question-text {
@@ -117,7 +177,7 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background-color: currentcolor;
+    background-image: linear-gradient(135deg, var(--sectionchat-accent-1), var(--sectionchat-accent-2));
     animation: sectionchat-pulse 1.2s infinite ease-in-out;
 }
 
@@ -148,7 +208,45 @@
 
 .sectionchat-footer {
     padding: 0.75rem 1rem;
-    border-top: 1px solid var(--bs-border-color);
+    border-top: 1px solid var(--sectionchat-glass-border);
+}
+
+.sectionchat-modes .btn {
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--sectionchat-accent-2) 35%, transparent);
+    background-color: var(--sectionchat-glass-strong);
+    color: var(--bs-body-color);
+}
+
+.sectionchat-modes .btn:hover,
+.sectionchat-modes .btn:focus-visible {
+    border-color: var(--sectionchat-accent-2);
+    background-color: color-mix(in srgb, var(--sectionchat-accent-2) 10%, transparent);
+    color: var(--bs-body-color);
+}
+
+.sectionchat-form .form-control {
+    border-radius: 1rem;
+    border-color: var(--sectionchat-glass-border);
+    background-color: var(--sectionchat-glass-strong);
+    resize: none;
+}
+
+.sectionchat-form .form-control:focus {
+    border-color: var(--sectionchat-accent-2);
+    box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--sectionchat-accent-2) 20%, transparent);
+}
+
+.sectionchat-form .btn-primary {
+    border: 0;
+    border-radius: 999px;
+    background-image: linear-gradient(135deg, var(--sectionchat-accent-1), var(--sectionchat-accent-2));
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--sectionchat-accent-1) 30%, transparent);
+}
+
+.sectionchat-form .btn-primary:hover,
+.sectionchat-form .btn-primary:focus-visible {
+    filter: brightness(1.08);
 }
 
 .sectionchat-modes {
@@ -166,6 +264,14 @@
 
 .sectionchat-open .icon {
     margin: 0;
+}
+
+.sectionchat-open {
+    color: var(--sectionchat-accent-2, #7c3aed);
+}
+
+.page-context-header .sectionchat-open {
+    margin-left: 0.5rem;
 }
 
 .sectionchat-floating {

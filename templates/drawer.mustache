@@ -24,18 +24,23 @@
     * userid - User id
     * sections - JSON list of sections, each with id and name
     * modes - Mode buttons, each with mode, label and prompt
+    * style - CSS variables from the appearance settings
+    * solid - Whether the panel is solid instead of glass
 
     Example context (json):
     {
         "courseid": 2,
         "userid": 3,
         "sections": "[{\"id\": 12, \"name\": \"Week 3\"}]",
-        "modes": [{"mode": "teach", "label": "Teach me", "prompt": "Teach me this section step by step."}]
+        "modes": [{"mode": "teach", "label": "Teach me", "prompt": "Teach me this section step by step."}],
+        "style": "--sectionchat-accent-1: #4f46e5; --sectionchat-accent-2: #7c3aed; --sectionchat-width: 380px;",
+        "solid": false
     }
 }}
-<div class="drawer drawer-right sectionchat-drawer" id="sectionchat-drawer" role="region" tabindex="-1"
+<div class="drawer drawer-right sectionchat-drawer {{#solid}}sectionchat-solid{{/solid}}" id="sectionchat-drawer" role="region" tabindex="-1" style="{{style}}"
     aria-labelledby="sectionchat-title" data-courseid="{{courseid}}" data-userid="{{userid}}" data-sections="{{sections}}">
     <div class="sectionchat-header">
+        <span class="sectionchat-spark" aria-hidden="true">{{#pix}} sparkles, aiplacement_sectionchat {{/pix}}</span>
         <h2 class="h6 mb-0" id="sectionchat-title"></h2>
         <button type="button" class="btn btn-icon" data-action="clear" aria-label="{{#str}} clear, aiplacement_sectionchat {{/str}}"
             title="{{#str}} clear, aiplacement_sectionchat {{/str}}">{{#pix}} i/reload, core {{/pix}}</button>

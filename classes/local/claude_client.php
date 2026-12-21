@@ -37,8 +37,11 @@ class claude_client {
     /** @var string The Messages API endpoint. */
     const DEFAULT_ENDPOINT = 'https://api.anthropic.com/v1/messages';
 
-    /** @var string The default model. */
-    const DEFAULT_MODEL = 'claude-sonnet-5-5';
+    /** @var string The default model. Claude Haiku 5.5 keeps the tutor cheap to run. */
+    const DEFAULT_MODEL = 'claude-haiku-5-5';
+
+    /** @var string[] The models an admin can choose, cheapest first. */
+    const MODELS = ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5'];
 
     /** @var string API version header. */
     const VERSION = '2026-10-21';
@@ -88,10 +91,13 @@ class claude_client {
         if ($apikey === '') {
             throw new \moodle_exception('error_noapikey', 'aiplacement_sectionchat');
         }
-        $model = get_config('aiplacement_sectionchat', 'model') ?: self::DEFAULT_MODEL;
+        $model = (string) get_config('aiplacement_sectionchat', 'model');
+        if (!in_array($model, self::MODELS, true)) {
+            $model = self::DEFAULT_MODEL;
+        }
         $body = [
             'model' => $model,
-            'max_tokens' => (int) get_config('aiplacement_sectionchat', 'maxtokens') ?: 4096,
+            'max_tokens' => (int) get_config('aiplacement_sectionchat', 'maxtokens') ?: 2048,
             'system' => $system,
             'messages' => $messages,
             'output_config' => ['effort' => get_config('aiplacement_sectionchat', 'effort') ?: 'low'],

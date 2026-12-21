@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Version details for the section AI tutor placement.
+ * Version details for the Section Chat AI placement.
  *
  * @package    aiplacement_sectionchat
  * @copyright  2026 German Bobadilla, MA
@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'aiplacement_sectionchat';
-$plugin->version   = 2026110500;
+$plugin->version   = 2026110702;
 $plugin->requires  = 2026100200; // Moodle 5.3.
 $plugin->supported = [503, 503];
 $plugin->maturity  = MATURITY_ALPHA;
-$plugin->release   = '0.1.0';
+$plugin->release   = '0.2.0';

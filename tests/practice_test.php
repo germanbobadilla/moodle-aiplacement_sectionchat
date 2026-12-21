@@ -29,10 +29,10 @@ require_once(__DIR__ . '/fixtures/tutor_fixture.php');
  * Tests for practice questions.
  *
  * @package    aiplacement_sectionchat
- * @covers     \aiplacement_sectionchat\local\practice
  * @copyright  2026 German Bobadilla, MA
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+#[\PHPUnit\Framework\Attributes\CoversClass(\aiplacement_sectionchat\local\practice::class)]
 final class practice_test extends \advanced_testcase {
     use tutor_fixture;
 

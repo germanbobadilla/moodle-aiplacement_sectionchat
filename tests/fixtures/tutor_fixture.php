@@ -72,6 +72,7 @@ trait tutor_fixture {
         }
 
         course_settings::save($this->course->id, true, course_settings::MODES, [], [$this->quiz->cmid]);
+        course_settings::set_approved($this->course->id, true);
         $modinfo = get_fast_modinfo($this->course);
         $this->section = $modinfo->get_section_info(1);
         $this->other = $modinfo->get_section_info(2);
@@ -102,7 +103,9 @@ trait tutor_fixture {
      * @param array $input Its input.
      */
     protected function queue_tool(string $name, array $input = []): void {
-        $this->queue_reply([['type' => 'tool_use', 'id' => 'toolu_' . $name, 'name' => $name, 'input' => (object) $input]], 'tool_use');
+        $this->queue_reply([
+            ['type' => 'tool_use', 'id' => 'toolu_' . $name, 'name' => $name, 'input' => (object) $input],
+        ], 'tool_use');
     }
 
     /**

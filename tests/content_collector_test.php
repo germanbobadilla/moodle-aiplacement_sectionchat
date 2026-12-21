@@ -27,11 +27,11 @@ require_once(__DIR__ . '/fixtures/tutor_fixture.php');
  * Tests for the content collector.
  *
  * @package    aiplacement_sectionchat
- * @covers     \aiplacement_sectionchat\local\content_collector
- * @covers     \aiplacement_sectionchat\local\section_session
  * @copyright  2026 German Bobadilla, MA
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+#[\PHPUnit\Framework\Attributes\CoversClass(\aiplacement_sectionchat\local\content_collector::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\aiplacement_sectionchat\local\section_session::class)]
 final class content_collector_test extends \advanced_testcase {
     use tutor_fixture;
 
@@ -48,7 +48,9 @@ final class content_collector_test extends \advanced_testcase {
         $this->make_course();
         $generator = $this->getDataGenerator();
         $generator->create_module('page', ['course' => $this->course->id, 'section' => 1, 'content' => '<p>Visible words</p>']);
-        $generator->create_module('page', ['course' => $this->course->id, 'section' => 1, 'visible' => 0, 'content' => 'Hidden words']);
+        $generator->create_module('page', [
+            'course' => $this->course->id, 'section' => 1, 'visible' => 0, 'content' => 'Hidden words',
+        ]);
         $generator->create_module('page', ['course' => $this->course->id, 'section' => 2, 'content' => 'Other section words']);
         $generator->create_module('label', ['course' => $this->course->id, 'section' => 1, 'intro' => 'Label words']);
 
@@ -132,7 +134,8 @@ final class content_collector_test extends \advanced_testcase {
         $this->assertStringContainsString('Docx words', $this->bundle());
         $collector = new content_collector($session);
         $this->assertSame('document', $collector->activity_blocks($session->get_cm((int) $pdf->cmid))[0]['type']);
-        $this->assertStringContainsString('Docx words', $collector->activity_blocks($session->get_cm((int) $docx->cmid))[0]['text']);
+        $blocks = $collector->activity_blocks($session->get_cm((int) $docx->cmid));
+        $this->assertStringContainsString('Docx words', $blocks[0]['text']);
     }
 
     /**
@@ -153,6 +156,8 @@ final class content_collector_test extends \advanced_testcase {
             'filepath' => '/',
             'filename' => $filename,
         ], $content);
-        return $this->getDataGenerator()->create_module('resource', ['course' => $this->course->id, 'section' => 1, 'files' => $draft]);
+        return $this->getDataGenerator()->create_module('resource', [
+            'course' => $this->course->id, 'section' => 1, 'files' => $draft,
+        ]);
     }
 }

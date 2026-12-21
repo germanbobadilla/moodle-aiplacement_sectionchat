@@ -41,12 +41,28 @@ class course_settings_form extends \moodleform {
         $mform->addElement('hidden', 'id', $course->id);
         $mform->setType('id', PARAM_INT);
 
+        if (!empty($this->_customdata['canapprove'])) {
+            // Administrators approve the course: all four criteria must be met.
+            $mform->addElement('header', 'approvalheader', get_string('approval', $component));
+            $mform->setExpanded('approvalheader');
+            $mform->addElement('static', 'approvalintro', '', get_string('approval_desc', $component));
+            foreach (course_settings::CRITERIA as $criterion) {
+                $mform->addElement('advcheckbox', "criteria[$criterion]", '', get_string('criterion_' . $criterion, $component));
+            }
+            $mform->addElement('header', 'tutorheader', get_string('coursesettings', $component));
+            $mform->setExpanded('tutorheader');
+        }
+
         $mform->addElement(
             'advcheckbox',
             'enabled',
             get_string('course_enabled', $component),
             get_string('course_enabled_desc', $component),
         );
+        if (empty($this->_customdata['approved']) && empty($this->_customdata['canapprove'])) {
+            // Teachers can't switch on the tutor until an administrator approves the course.
+            $mform->hardFreeze('enabled');
+        }
 
         $modes = [];
         foreach (course_settings::MODES as $mode) {
@@ -54,6 +70,11 @@ class course_settings_form extends \moodleform {
         }
         $mform->addGroup($modes, 'modesgroup', get_string('course_modes', $component), '<br>', false);
         $mform->addHelpButton('modesgroup', 'course_modes', $component);
+
+        $mform->addElement('textarea', 'teachingstyle', get_string('course_teachingstyle', $component),
+            ['rows' => 8, 'cols' => 80]);
+        $mform->setType('teachingstyle', PARAM_TEXT);
+        $mform->addHelpButton('teachingstyle', 'course_teachingstyle', $component);
 
         $format = course_get_format($course);
         $sections = [];

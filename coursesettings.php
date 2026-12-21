@@ -43,10 +43,13 @@ $PAGE->set_title($title . moodle_page::TITLE_SEPARATOR . format_string($course->
 $PAGE->set_heading(format_string($course->fullname));
 
 $settings = course_settings::load($courseid);
-$form = new course_settings_form($url, ['course' => $course]);
+$canapprove = has_capability('aiplacement/sectionchat:approve', context_system::instance());
+$form = new course_settings_form($url, ['course' => $course, 'canapprove' => $canapprove, 'approved' => $settings->approved]);
 $data = (object) [
     'id' => $courseid,
+    'criteria' => array_fill_keys(course_settings::CRITERIA, (int) $settings->approved),
     'enabled' => (int) $settings->enabled,
+    'teachingstyle' => $settings->teachingstyle,
     'sections' => $settings->sections,
     'modes' => array_fill_keys($settings->modes, 1),
     'quizzes' => array_fill_keys($settings->quizzes, 1),
@@ -57,12 +60,19 @@ if ($form->is_cancelled()) {
     redirect(new moodle_url('/course/view.php', ['id' => $courseid]));
 }
 if ($submitted = $form->get_data()) {
+    $approved = $settings->approved;
+    if ($canapprove) {
+        $ticked = array_keys(array_filter($submitted->criteria ?? []));
+        $approved = !array_diff(course_settings::CRITERIA, $ticked);
+        course_settings::set_approved($courseid, $approved);
+    }
     course_settings::save(
         $courseid,
-        (bool) $submitted->enabled,
+        $approved ? (bool) $submitted->enabled : $settings->enabled,
         array_keys(array_filter($submitted->modes ?? [])),
         $submitted->sections ?? [],
         array_keys(array_filter($submitted->quizzes ?? [])),
+        (string) ($submitted->teachingstyle ?? ''),
     );
     redirect($url, get_string('changessaved'), null, \core\output\notification::NOTIFY_SUCCESS);
 }
@@ -71,6 +81,10 @@ echo $OUTPUT->header();
 echo $OUTPUT->heading($title);
 if (!placement::is_enabled_on_site()) {
     echo $OUTPUT->notification(get_string('course_sitedisabled', 'aiplacement_sectionchat'), 'warning');
+}
+if (!$settings->approved) {
+    $notice = $canapprove ? 'approval_needed_admin' : 'approval_needed';
+    echo $OUTPUT->notification(get_string($notice, 'aiplacement_sectionchat'), 'info');
 }
 if (has_capability('aiplacement/sectionchat:viewlogs', $context)) {
     echo html_writer::div(html_writer::link(

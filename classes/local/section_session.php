@@ -63,7 +63,8 @@ class section_session {
     public static function available_in_course(int $courseid, \context_course $context): bool {
         return placement::is_enabled_on_site()
             && \core_ai\manager::is_ai_tools_enabled_in_course($context)
-            && course_settings::load($courseid)->enabled
+            && ($settings = course_settings::load($courseid))->enabled
+            && $settings->approved
             && has_capability('aiplacement/sectionchat:use', $context);
     }
 

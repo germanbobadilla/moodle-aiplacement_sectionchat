@@ -12,6 +12,9 @@
         <FIELD NAME="modes" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="JSON list of allowed modes"/>
         <FIELD NAME="sections" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="JSON list of section ids; empty means all"/>
         <FIELD NAME="quizzes" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="JSON list of quiz cmids the tutor may practise from"/>
+        <FIELD NAME="approved" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="1 when an administrator approved the course for the tutor"/>
+        <FIELD NAME="timeapproved" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="teachingstyle" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="The course's own teaching style; empty uses the site's"/>
         <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
       </FIELDS>
       <KEYS>

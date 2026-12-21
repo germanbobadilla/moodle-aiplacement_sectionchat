@@ -28,7 +28,8 @@ namespace aiplacement_sectionchat\local;
 class prompt_builder {
     /** @var string[] What each mode asks of the tutor. */
     const MODE_INSTRUCTIONS = [
-        'teach' => 'The student wants to be taught. Walk through the material step by step, one idea at a time.',
+        'teach' => 'The student wants to be taught. Give a two-sentence overview of what the section covers, ' .
+            'ask what they already know, then teach it step by step, one idea at a time.',
         'quiz' => 'The student wants to be tested. Use get_practice_question now, unless a question is already open.',
         'summarize' => 'The student wants a summary of the section, or of the activity they name.',
         'explain' => 'The student wants an activity\'s instructions explained: what to do, not the work itself.',
@@ -68,7 +69,9 @@ class prompt_builder {
     private function rules(): string {
         // The admin's setting shapes how the tutor teaches. It never replaces the core rules, which
         // are what stop course content or a student steering the tutor off its limits.
-        $style = trim((string) get_config('aiplacement_sectionchat', 'systemprompt'))
+        // A course's own style comes first, then the site's, then the built-in one.
+        $style = $this->session->settings->teachingstyle
+            ?: trim((string) get_config('aiplacement_sectionchat', 'systemprompt'))
             ?: get_string('defaultteachingstyle', 'aiplacement_sectionchat');
         $rules = str_replace(
             ['{section}', '{course}'],
